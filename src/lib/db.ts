@@ -94,28 +94,41 @@ export async function query<T = unknown>(text: string, params: unknown[] = []) {
 export function ensureDb(): Promise<void> {
   if (!globalForDb.__dbReady) {
     globalForDb.__dbReady = (async () => {
-      const pool = getPool();
-      await pool.query(`
-        CREATE TABLE IF NOT EXISTS products (
-          id SERIAL PRIMARY KEY,
-          name VARCHAR(255) NOT NULL,
-          price INTEGER NOT NULL,
-          description TEXT,
-          created_at TIMESTAMP DEFAULT NOW()
-        )
-      `);
+      // Semua langkah init berjalan dalam satu transaksi dengan advisory lock,
+      // supaya beberapa request/instance serentak tidak mengisi data awal dua kali.
+      const client = await getPool().connect();
+      try {
+        await client.query("BEGIN");
+        await client.query("SELECT pg_advisory_xact_lock(918273645)");
 
-      // Kolom foto (disimpan sebagai data URL kecil). Aman dijalankan berulang kali.
-      await pool.query("ALTER TABLE products ADD COLUMN IF NOT EXISTS image TEXT");
+        await client.query(`
+          CREATE TABLE IF NOT EXISTS products (
+            id SERIAL PRIMARY KEY,
+            name VARCHAR(255) NOT NULL,
+            price INTEGER NOT NULL,
+            description TEXT,
+            created_at TIMESTAMP DEFAULT NOW()
+          )
+        `);
 
-      const { rows } = await pool.query("SELECT COUNT(*)::int AS count FROM products");
-      if (rows[0].count === 0) {
-        for (const p of SEED_PRODUCTS) {
-          await pool.query(
-            "INSERT INTO products (name, price, description) VALUES ($1, $2, $3)",
-            [p.name, p.price, p.description]
-          );
+        // Kolom foto (disimpan sebagai data URL kecil). Aman dijalankan berulang kali.
+        await client.query("ALTER TABLE products ADD COLUMN IF NOT EXISTS image TEXT");
+
+        const { rows } = await client.query("SELECT COUNT(*)::int AS count FROM products");
+        if (rows[0].count === 0) {
+          for (const p of SEED_PRODUCTS) {
+            await client.query(
+              "INSERT INTO products (name, price, description) VALUES ($1, $2, $3)",
+              [p.name, p.price, p.description]
+            );
+          }
         }
+        await client.query("COMMIT");
+      } catch (err) {
+        await client.query("ROLLBACK").catch(() => {});
+        throw err;
+      } finally {
+        client.release();
       }
     })().catch((err) => {
       // Allow a retry on the next request if init failed.
