@@ -1,0 +1,3 @@
+Taruh foto boneka di folder ini dengan nama persis:
+bear.jpg, bunny.jpg, frog.jpg, cat.jpg, penguin.jpg, chick.jpg
+Foto persegi, di bawah 300 KB. Kalau file belum ada, otomatis memakai ilustrasi.

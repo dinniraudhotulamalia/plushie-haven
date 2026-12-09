@@ -1,0 +1,25 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: #f7f0e6;
+  color: #5a3a3a;
+}
+
+section[id] {
+  scroll-margin-top: 5rem;
+}
+
+@layer components {
+  .btn-primary {
+    @apply inline-flex items-center justify-center rounded-full bg-dusty px-6 py-3 font-semibold text-white shadow-soft transition hover:bg-rosewood focus:outline-none focus-visible:ring-4 focus-visible:ring-softrose disabled:cursor-not-allowed disabled:opacity-60;
+  }
+  .field {
+    @apply w-full rounded-2xl border-2 border-oat/60 bg-white/80 px-4 py-3 text-rosewood placeholder:text-rosewood/40 focus:border-dusty focus:outline-none focus:ring-4 focus:ring-softrose/60;
+  }
+}
