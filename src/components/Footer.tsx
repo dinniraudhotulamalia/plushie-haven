@@ -1,5 +1,5 @@
 // ✏️ Ganti dua nilai ini dengan data kamu sebelum deploy.
-const NAMA_MAHASISWA = "Dinni Raudhotul Amalia";
+const NAMA_MAHASISWA = "Dinni R A";
 const NIM = "241011701038";
 
 export default function Footer() {
