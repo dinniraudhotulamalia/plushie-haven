@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import PlushArt from "./PlushArt";
+import PlushArt, { keyFor } from "./PlushArt";
 
 type Theme = {
   key: string;
@@ -75,7 +75,9 @@ export default function Hero({ products = [] }: HeroProps) {
   const slides: Theme[] =
     products.length > 0
       ? products.map((item, idx) => {
-          const baseTheme = THEMES[idx % THEMES.length];
+          const baseTheme =
+            THEMES.find((t) => t.key === keyFor(item.name ?? "")) ??
+            THEMES[idx % THEMES.length];
           return {
             key: String(item.id ?? item.plushKey ?? idx),
             label: item.name || baseTheme.label,
@@ -151,7 +153,7 @@ export default function Hero({ products = [] }: HeroProps) {
                   className="h-40 w-40 object-contain"
                 />
               ) : (
-                <PlushArt name={active.key} className="h-40 w-40" />
+                <PlushArt name={active.label} className="h-40 w-40" />
               )}
             </span>
           </div>
