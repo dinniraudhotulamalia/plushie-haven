@@ -3,7 +3,7 @@
 import { ChangeEvent, FormEvent, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 
-/** Perkecil foto di browser (maks. 600 px, JPEG) supaya ringan disimpan di database. */
+/** Perkecil foto di browser (maks. 600 px, WebP agar transparansi tetap) supaya ringan disimpan di database. */
 function resizeImage(file: File, max = 600): Promise<string> {
   return new Promise((resolve, reject) => {
     const url = URL.createObjectURL(file);
@@ -20,7 +20,10 @@ function resizeImage(file: File, max = 600): Promise<string> {
       }
       ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
       URL.revokeObjectURL(url);
-      resolve(canvas.toDataURL("image/jpeg", 0.8));
+      // WebP mendukung transparansi (JPEG tidak, jadi background berubah hitam).
+      // Kalau browser tidak bisa encode WebP, fallback ke PNG.
+      const webp = canvas.toDataURL("image/webp", 0.8);
+      resolve(webp.startsWith("data:image/webp") ? webp : canvas.toDataURL("image/png"));
     };
     img.onerror = () => {
       URL.revokeObjectURL(url);
