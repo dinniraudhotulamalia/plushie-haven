@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import PlushArt from "./PlushArt";
 
 type Theme = {
@@ -9,6 +9,7 @@ type Theme = {
   emoji: string;
   gradient: string;
   blob: string;
+  image?: string;
 };
 
 // All gradients are built from the LazyBloom palette only.
@@ -57,8 +58,49 @@ const THEMES: Theme[] = [
   },
 ];
 
-export default function Hero() {
-  const [active, setActive] = useState<Theme>(THEMES[0]);
+type HeroProduct = {
+  id?: string | number;
+  name?: string | null;
+  image?: string | null;
+  imageUrl?: string | null;
+  image_url?: string | null;
+  plushKey?: string | null;
+};
+
+type HeroProps = {
+  products?: HeroProduct[];
+};
+
+export default function Hero({ products = [] }: HeroProps) {
+  const slides: Theme[] =
+    products.length > 0
+      ? products.map((item, idx) => {
+          const baseTheme = THEMES[idx % THEMES.length];
+          return {
+            key: String(item.id ?? item.plushKey ?? idx),
+            label: item.name || baseTheme.label,
+            emoji: baseTheme.emoji,
+            gradient: baseTheme.gradient,
+            blob: baseTheme.blob,
+            image: item.image || item.imageUrl || item.image_url || undefined,
+          };
+        })
+      : THEMES;
+
+  const [activeIndex, setActiveIndex] = useState(0);
+
+  // Auto-slide setiap 2 detik
+  useEffect(() => {
+    if (slides.length <= 1) return;
+
+    const interval = setInterval(() => {
+      setActiveIndex((prev) => (prev + 1) % slides.length);
+    }, 2000);
+
+    return () => clearInterval(interval);
+  }, [slides.length]);
+
+  const active = slides[activeIndex % slides.length] ?? THEMES[0];
 
   return (
     <section
@@ -95,37 +137,27 @@ export default function Hero() {
           </a>
         </div>
 
-        <div className="rounded-[2rem] bg-white/60 p-6 shadow-soft backdrop-blur">
+        {/* Kartu Foto Utama (Tanpa Kolase) */}
+        <div className="flex flex-col items-center justify-center rounded-[2rem] bg-white/60 p-10 shadow-soft backdrop-blur">
           <div
-            className="mx-auto flex h-40 w-40 items-center justify-center rounded-full bg-cream shadow-soft transition-transform duration-500"
+            className="mx-auto flex h-56 w-56 items-center justify-center overflow-hidden rounded-full bg-cream shadow-soft transition-transform duration-500"
             key={active.key}
           >
             <span className="animate-bounce">
-              <PlushArt name={active.key} className="h-28 w-28" />
+              {active.image ? (
+                <img
+                  src={active.image}
+                  alt={active.label}
+                  className="h-40 w-40 object-contain"
+                />
+              ) : (
+                <PlushArt name={active.key} className="h-40 w-40" />
+              )}
             </span>
           </div>
-          <p className="mt-5 text-center font-display text-xl text-rosewood">Pilih karakter favoritmu</p>
-          <div className="mt-4 grid grid-cols-3 gap-3" role="group" aria-label="Pilih tema karakter">
-            {THEMES.map((t) => {
-              const selected = t.key === active.key;
-              return (
-                <button
-                  key={t.key}
-                  type="button"
-                  aria-pressed={selected}
-                  onClick={() => setActive(t)}
-                  className={`flex flex-col items-center rounded-2xl border-2 px-2 py-3 text-sm font-semibold transition hover:-translate-y-0.5 hover:border-dusty hover:bg-softrose/60 ${
-                    selected
-                      ? "border-dusty bg-dusty text-white shadow-soft hover:bg-dusty"
-                      : "border-oat/60 bg-cream text-rosewood"
-                  }`}
-                >
-                  <PlushArt name={t.key} className="h-10 w-10" />
-                  {t.label}
-                </button>
-              );
-            })}
-          </div>
+          <p className="mt-6 text-center font-display text-2xl font-semibold text-rosewood">
+            {active.label}
+          </p>
         </div>
       </div>
     </section>

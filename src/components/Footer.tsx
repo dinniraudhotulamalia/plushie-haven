@@ -1,5 +1,5 @@
 // ✏️ Ganti dua nilai ini dengan data kamu sebelum deploy.
-const NAMA_MAHASISWA = "Dinni R A";
+const NAMA_MAHASISWA = "Dinni Raudhotul Amalia";
 const NIM = "241011701038";
 
 export default function Footer() {
@@ -29,7 +29,7 @@ export default function Footer() {
         <div>
           <h3 className="font-display text-2xl text-oat">Kontak &amp; Media Sosial</h3>
           <ul className="mt-3 space-y-1">
-            <li>WhatsApp: 0812-3456-7890</li>
+            <li>WhatsApp: 0815-1774-8861</li>
             <li>Email: halo@plushiehaven.id</li>
             <li>Instagram: @plushiehaven.id</li>
           </ul>

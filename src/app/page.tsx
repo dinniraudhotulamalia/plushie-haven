@@ -23,7 +23,7 @@ export default async function Home() {
     <>
       <Navbar />
       <main>
-        <Hero />
+        <Hero products={products} />
 
         <section id="koleksi" className="mx-auto max-w-6xl px-5 py-16">
           <h2 className="text-center font-display text-3xl font-semibold sm:text-4xl">

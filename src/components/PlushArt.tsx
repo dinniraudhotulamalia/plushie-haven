@@ -107,9 +107,24 @@ function buildSvg(key: string): string {
   );
 }
 
+// URL foto yang sudah terbukti tidak ada. Diingat selama halaman terbuka supaya
+// browser tidak meminta file yang sama berulang-ulang setiap karakter berganti.
+const missing = new Set<string>();
+
+function pickSrc(key: string): string | null {
+  for (const ext of ["png", "jpg"]) {
+    const url = `/plush/${key}.${ext}`;
+    if (!missing.has(url)) return url;
+  }
+  return null;
+}
+
 /**
- * Menampilkan foto dari public/plush/<jenis>.jpg (bear, bunny, frog, cat, penguin, chick).
- * Kalau file fotonya belum ada, otomatis memakai ilustrasi SVG.
+ * Menampilkan foto boneka. Urutan yang dicoba:
+ * 1) foto unggahan dari formulir (tersimpan di database),
+ * 2) public/plush/<jenis>.png (latar transparan),
+ * 3) public/plush/<jenis>.jpg,
+ * 4) ilustrasi SVG bila semua foto tidak ada.
  */
 export default function PlushArt({
   name,
@@ -121,29 +136,32 @@ export default function PlushArt({
   className?: string;
 }) {
   const key = keyFor(name);
-  const [failed, setFailed] = useState(false);
+  const [, rerender] = useState(0);
 
-  // Foto yang diunggah lewat formulir (tersimpan di database) diutamakan.
   if (image) {
     return (
       // eslint-disable-next-line @next/next/no-img-element
       <img
         src={image}
         alt={name}
-        className={`inline-block rounded-2xl object-cover ${className}`}
+        className={`inline-block object-contain ${className}`}
       />
     );
   }
 
-  if (!failed) {
+  const src = pickSrc(key);
+  if (src) {
     return (
       // eslint-disable-next-line @next/next/no-img-element
       <img
-        src={`/plush/${key}.jpg`}
+        src={src}
         alt=""
         aria-hidden
-        onError={() => setFailed(true)}
-        className={`inline-block rounded-2xl object-cover ${className}`}
+        onError={() => {
+          missing.add(src);
+          rerender((v) => v + 1);
+        }}
+        className={`inline-block object-contain ${className}`}
       />
     );
   }
