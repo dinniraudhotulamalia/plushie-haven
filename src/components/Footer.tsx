@@ -1,6 +1,6 @@
 // ✏️ Ganti dua nilai ini dengan data kamu sebelum deploy.
-const NAMA_MAHASISWA = "Dinni Raudhotul Amalia";
-const NIM = "241011701038";
+const NAMA_MAHASISWA = "Dinni R A";
+const KELAS = "05SIFP013";
 
 export default function Footer() {
   return (
@@ -37,7 +37,7 @@ export default function Footer() {
       </div>
 
       <div className="border-t border-oat/40 px-5 py-5 text-center text-sm text-oat">
-        Dibuat oleh {NAMA_MAHASISWA}, NIM {NIM} — Tugas Cloud Computing, di-deploy di Vercel
+        Dibuat oleh {NAMA_MAHASISWA}, KELAS {KELAS} — Tugas Cloud Computing, di-deploy di Vercel
       </div>
     </footer>
   );
